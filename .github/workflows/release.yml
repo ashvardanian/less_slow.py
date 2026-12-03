@@ -15,5 +15,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Check the Release Commit
         run: .github/scripts/check-release.sh "$GITHUB_REF_NAME"

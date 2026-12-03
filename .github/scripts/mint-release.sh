@@ -14,7 +14,7 @@ echo "$version" > VERSION
 perl -pi -e 's/^version = "[^"]+"$/version = "$ENV{version}"/' pyproject.toml
 perl -0pi -e 's/^(name = "less-slow"\nversion = )"[^"]+"$/$1"$ENV{version}"/m' uv.lock
 git commit -am "Release: v$version"
-.github/scripts/check-release.sh "v$version" # no hooks here, so this is what catches a missed site
+.github/scripts/check-release.sh "v$version"
 git tag -a "v$version" -m "Release: v$version"
 git push --atomic origin "$branch" "v$version"
 

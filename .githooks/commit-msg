@@ -15,10 +15,10 @@ case "$subject" in
             echo "commit-msg: a release subject is exactly 'Release: vX.Y.Z' or 'Release: vX.Y.Z-rc.N'." >&2
             exit 1
         fi
-        core=${version%%-*}
         stale=""
         [ "$(git show :VERSION 2> /dev/null)" = "$version" ] || stale="$stale VERSION"
         git show :pyproject.toml 2> /dev/null | grep -qxF "version = \"$version\"" || stale="$stale pyproject.toml"
+        [ "$(git show :uv.lock 2> /dev/null | sed -n '/^name = "less-slow"$/{n;p;q;}')" = "version = \"$version\"" ] || stale="$stale uv.lock"
         if [ -n "$stale" ]; then
             echo "commit-msg: these staged files don't carry $version:$stale" >&2
             exit 1

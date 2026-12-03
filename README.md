@@ -10,7 +10,8 @@ University curricula often teach outdated concepts, while bootcamps oversimplify
 ![Less Slow Python](https://github.com/ashvardanian/ashvardanian/blob/master/repositories/less_slow.py.jpg?raw=true)
 
 This repository offers practical examples of writing efficient Python code.
-The topics range from basic micro-kernels executing in a few nanoseconds to more complex constructs involving parallel algorithms, coroutines, and polymorphism. Some of the highlights include:
+The topics range from basic micro-kernels executing in a few nanoseconds to more complex constructs involving parallel algorithms, coroutines, and polymorphism.
+Some of the highlights include:
 
 - A single emoji in a 10K-char ASCII string quadruples its size and also makes `encode('utf-8')` - 25x slower.
 - NumPy matrix multiplication with `int32` is over 100x slower than `float32` or `float64`, because BLAS has no kernel for integers at all.
@@ -28,21 +29,27 @@ The topics range from basic micro-kernels executing in a few nanoseconds to more
 - NumPy only overtakes the `math` module past 8 to 16 elements: it costs ~340 ns before touching a single one, against ~40 ns per element for a plain Python loop.
 - JIT compilers like Numba can leave you 2.1x slower than `math.sin`, because the kernel is compiled but the loop calling it ten thousand times is not.
 
-The benchmarks are split into numbered chapters, ordered from the silicon
-outward — arithmetic, then memory, then data structures, then the interpreter,
-then the OS, then the network:
+## Chapter Map
 
-```
-less_slow_01_basics.py         less_slow_06_errors.py
-less_slow_02_numerics.py       less_slow_07_reflection.py
-less_slow_03_memory.py         less_slow_08_parallelism.py
-less_slow_04_structures.py     less_slow_09_accelerators.py
-less_slow_05_abstractions.py   less_slow_10_networking.py
-```
+The numbered chapters are ordered from the silicon outward and share their numbering with the C++ and Rust editions.
 
-Read them in order, or jump to whichever chapter you are most curious about.
+| Chapter                                          | Topics                                                              |
+| ------------------------------------------------ | ------------------------------------------------------------------- |
+| [01. Basics](less_slow_01_basics.py)             | Truthiness, name lookup, function calls, and string assembly        |
+| [02. Numerics](less_slow_02_numerics.py)         | Sine approximations, NumPy, and Numba                               |
+| [03. Memory](less_slow_03_memory.py)             | Allocation, garbage collection, and zero-copy buffers               |
+| [04. Structures](less_slow_04_structures.py)     | Object layouts, Unicode, parsing, and columnar data                 |
+| [05. Abstractions](less_slow_05_abstractions.py) | Callbacks, generators, iterators, and async pipelines               |
+| [06. Errors](less_slow_06_errors.py)             | Exceptions, status codes, and failure rates                         |
+| [07. Reflection](less_slow_07_reflection.py)     | Dynamic attribute lookup, code evaluation, and signature inspection |
+| [08. Parallelism](less_slow_08_parallelism.py)   | Worker pools, data transfer, startup, and contention                |
+| [09. Accelerators](less_slow_09_accelerators.py) | Low-precision arithmetic and CPU and GPU matrix multiplication      |
+| [10. Networking](less_slow_10_networking.py)     | TCP and UDP sockets, asyncio, HTTPX, and FastAPI                    |
 
-## Running the Benchmarks
+Pytest discovers benchmarks in the chapter files, and [`conftest.py`](conftest.py) provides session metadata.
+[`less_slow_00_shared.py`](less_slow_00_shared.py) holds dependency probes used by the chapters.
+
+## Run Benchmarks
 
 If you are familiar with Python and want to review code and measurements as you read, you can clone the repository and execute the following commands to install the dependencies and run the benchmarks in your local environment.
 
@@ -63,7 +70,8 @@ uv run pytest -ra -q             # Run all benchmarks
 ```
 
 `.python-version` pins `3.14t`, the free-threaded build — `requires-python` can only state a version range and has no way to name the no-GIL ABI, so without the pin `uv` picks the GIL build.
-Pass `--python="3.14"` to compare the two. `pyarrow` and `numba` have no 3.15t wheels yet, so free-threaded runs stay on 3.14t.
+Pass `--python="3.14"` to compare the two.
+The versions of `pyarrow` and `numba` in `uv.lock` have no 3.15t wheels, so free-threaded runs stay on 3.14t.
 
 For `pytest`, the `-r` flag can be used to display a "short test summary info" at the end of the test session, making it easy to get a clear picture of all failures in large test suites.
 The `-ra` variant limits the summary only to failed tests, avoiding "passed" and "passed with outputs" messages.
@@ -75,18 +83,4 @@ The `requirements.txt` is generated from that lockfile so readers without `uv` k
 uv add <package>        # Or edit [project].dependencies, then `uv lock`
 uv lock --upgrade       # Refresh every pin to the newest compatible release
 uv export --format requirements-txt --no-hashes --no-emit-project -o requirements.txt
-```
-
-## Citation
-
-If this repository helps your research, teaching, or product, please cite it:
-
-```bibtex
-@software{Vardanian_less_slow_py,
-  author = {Vardanian, Ash},
-  title = {{less_slow.py: Measuring the Real Cost of Abstractions in Python}},
-  doi = {10.5281/zenodo.21626660},
-  url = {https://github.com/ashvardanian/less_slow.py},
-  license = {Apache-2.0}
-}
 ```
